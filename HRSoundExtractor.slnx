@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="HRSoundExtractor/HRSoundExtractor.vcxproj" Id="e43b8a51-869c-4a78-8e8f-7a0efa8fdb83" />
+</Solution>
