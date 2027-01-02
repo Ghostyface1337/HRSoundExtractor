@@ -11,7 +11,7 @@ public:
 		: reader(filePath),
 		trackBuff(),
 		byteCount(0),
-		endChunkFlt2(0.0f),
+		trackLength(0.0f),
 		version(Unknown),
 		trackSize(0),
 		sampleRate(0),
@@ -46,9 +46,9 @@ private:
 
 	int byteCount;
 
-	float endChunkFlt2;
+	float trackLength; // track length in seconds
 	Version version;
-	int trackSize;
+	int trackSize; // track size in bytes
 	int sampleRate;
 
 	bool error;

@@ -79,8 +79,8 @@ std::vector<uint8_t> HRSoundFile::ExtractTrack()
         return trackBuff;
     }
 
-    float previousFlt2 = 0.0f;
-    while (previousFlt2 != endChunkFlt2 && reader.Tell() - std::streamoff(HEADER_SIZE) < byteCount)
+    float previousLength = 0.0f;
+    while (previousLength != trackLength && reader.Tell() - std::streamoff(HEADER_SIZE) < byteCount)
     {
         auto currentPos = reader.Tell();
 
@@ -96,8 +96,8 @@ std::vector<uint8_t> HRSoundFile::ExtractTrack()
         std::cout << std::format("Processing chunk {}\n", chunkNum);
 #endif
 
-        float flt1 = reader.ReadBE<float>();
-        float flt2 = reader.ReadBE<float>(); // this is some kind of chunk identification, the first and last values are mentioned in the footer
+        float currentLength = reader.ReadBE<float>();
+        float newLength = reader.ReadBE<float>();
         reader.ReadBE<int>(); // 0
 
         if (version == Ver6)
@@ -139,7 +139,7 @@ std::vector<uint8_t> HRSoundFile::ExtractTrack()
         std::cout << std::format("Chunk {} ends at: 0x{:X}\n", chunkNum, std::streamoff(reader.Tell()));
 #endif
 
-        previousFlt2 = flt2;
+        previousLength = newLength;
     }
 
     if (version == Ver2 && trackBuff.size() != trackSize)
@@ -201,8 +201,8 @@ bool HRSoundFile::ReadFooter()
 
     int unkInt7 = reader.ReadBE<int>(); // 1
     int unkInt8 = reader.ReadBE<int>(); // 12
-    endChunkFlt2 = reader.ReadBE<float>();
-    float unkFloat = reader.ReadBE<float>(); // float 1
+    trackLength = reader.ReadBE<float>();
+    float unkFloat = reader.ReadBE<float>(); // float 1 (possibly maximum length of a chunk in seconds)
     reader.ReadBE<int>(); // 0
 
     char header__[sizeof(HEADER__)] = {};
@@ -222,7 +222,7 @@ bool HRSoundFile::ReadFooter()
     else
         reader.ReadBE<int>(); // -64 for version 6, not track size
 
-    int unkInt11 = reader.ReadBE<int>(); // seems related to version, but it's not always the same
+    int unkInt11 = reader.ReadBE<int>(); // possibly channel num (6 channels for surround sound, 2 for regular)
     sampleRate = reader.ReadBE<int>();
     reader.ReadBE<int>(); // 0
     int unkInt12 = reader.ReadBE<int>(); // 1 or 2
