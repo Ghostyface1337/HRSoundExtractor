@@ -23,8 +23,8 @@ int main(int argc, char* argv[])
 {
     if (argc == 1)
     {
-        std::cout << "HRSoundExtractor\nCopyright 2026 ghostyface1337\n" << std::endl;
-        std::cout << "Usage: HRSoundExtractor <soundFile>" << std::endl;
+        std::cout << "HRSoundExtractor\nCopyright 2026 ghostyface1337\n\n";
+        std::cout << "Usage: HRSoundExtractor <soundFile>\n";
 
         return 0;
     }
@@ -32,38 +32,38 @@ int main(int argc, char* argv[])
     for (int i = 1; i < argc; ++i)
     {
 #ifdef _DEBUG
-        std::cout << std::format("Processing file {}.", argv[i]) << std::endl;
+        std::cout << std::format("Processing file {}.\n", argv[i]);
 #endif
 
         HRSoundFile soundFile(argv[i]);
         if (!soundFile.IsOpen())
         {
-            std::cout << std::format("Unable to open file {}.\n", argv[i]) << std::endl;
+            std::cerr << std::format("Unable to open file {}.\n\n", argv[i]);
             continue;
         }
 
         std::vector<uint8_t> trackBuff = soundFile.ExtractTrack();
         if (soundFile.GetError())
         {
-            std::cout << std::format("An error has occured during the extraction of the track from: {}.\n", argv[i]) << std::endl;
+            std::cerr << std::format("An error has occured during the extraction of the track from: {}.\n\n", argv[i]);
             continue;
         }
 
         std::ofstream outFile(std::string(argv[i]) + ".mp3", std::ios::binary);
         if (!outFile.is_open())
         {
-            std::cout << std::format("Cannot output file {}.mp3.\n", argv[i]) << std::endl;
+            std::cerr << std::format("Cannot output file {}.mp3.\n\n", argv[i]);
             continue;
         }
 
         outFile.write((char*)trackBuff.data(), trackBuff.size());
         if (!outFile)
         {
-            std::cout << std::format("Unable to save file {}.mp3.\n", argv[i]) << std::endl;
+            std::cerr << std::format("Unable to save file {}.mp3.\n\n", argv[i]);
             continue;
         }
 
-        std::cout << std::format("Track {}.mp3 of size {} extracted successfully.\n", argv[i], trackBuff.size()) << std::endl;
+        std::cout << std::format("Track {}.mp3 of size {} extracted successfully.\n\n", argv[i], trackBuff.size());
     }
 
     system("pause");
@@ -93,7 +93,7 @@ std::vector<uint8_t> HRSoundFile::ExtractTrack()
         int chunkNum = reader.ReadBE<int>();
 
 #ifdef _DEBUG
-        std::cout << std::format("Processing chunk {}", chunkNum) << std::endl;
+        std::cout << std::format("Processing chunk {}\n", chunkNum);
 #endif
 
         float flt1 = reader.ReadBE<float>();
@@ -136,7 +136,7 @@ std::vector<uint8_t> HRSoundFile::ExtractTrack()
 
 
 #ifdef _DEBUG
-        std::cout << std::format("Chunk {} ends at: 0x{:X}", chunkNum, std::streamoff(reader.Tell())) << std::endl;
+        std::cout << std::format("Chunk {} ends at: 0x{:X}\n", chunkNum, std::streamoff(reader.Tell()));
 #endif
 
         previousFlt2 = flt2;
@@ -144,7 +144,7 @@ std::vector<uint8_t> HRSoundFile::ExtractTrack()
 
     if (version == Ver2 && trackBuff.size() != trackSize)
     {
-        std::cout << std::format("Final track size {} does not match expected track size {}!", trackBuff.size(), trackSize) << std::endl;
+        std::cout << std::format("Final track size {} does not match expected track size {}!\n", trackBuff.size(), trackSize);
         error = true;
     }
 
@@ -158,7 +158,7 @@ bool HRSoundFile::ReadHeader()
 
     if (strcmp(magic, MAGIC) != 0)
     {
-        std::cout << std::format("Header magic does not match expected magic: {}!", MAGIC) << std::endl;
+        std::cerr << std::format("Header magic does not match expected magic: {}!\n", MAGIC);
         return false;
     }
 
@@ -180,7 +180,7 @@ bool HRSoundFile::ReadFooter()
     reader.ReadBytes(partOffs, sizeof(PARTOFFS) - 1);
     if (strcmp(partOffs, PARTOFFS) != 0)
     {
-        std::cout << std::format("Footer PARTOFFS magic does not match expected magic: {}!", PARTOFFS) << std::endl;
+        std::cerr << std::format("Footer PARTOFFS magic does not match expected magic: {}!\n", PARTOFFS);
         return false;
     }
 
@@ -195,7 +195,7 @@ bool HRSoundFile::ReadFooter()
     reader.ReadBytes(streamAb, sizeof(STREAMAB) - 1);
     if (strcmp(streamAb, STREAMAB) != 0)
     {
-        std::cout << std::format("Footer STREAMAB magic does not match expected magic: {}!", STREAMAB) << std::endl;
+        std::cerr << std::format("Footer STREAMAB magic does not match expected magic: {}!\n", STREAMAB);
         return false;
     }
 
@@ -209,7 +209,7 @@ bool HRSoundFile::ReadFooter()
     reader.ReadBytes(header__, sizeof(HEADER__) - 1);
     if (strcmp(header__, HEADER__) != 0)
     {
-        std::cout << std::format("Footer HEADER__ magic does not match expected magic: {}!", HEADER__) << std::endl;
+        std::cerr << std::format("Footer HEADER__ magic does not match expected magic: {}!\n", HEADER__);
         return false;
     }
 
@@ -250,13 +250,13 @@ bool HRSoundFile::ReadMPEGFrame()
     else if (versionId == false // only MPEG-1 supported (I've only seen this one in HR PC)
         || layer != 1) // only layer 3 supported
     {
-        std::cout << std::format("Invalid MPEG or layer version detected at offset: 0x{:X}!", std::streamoff(preHeaderPos)) << std::endl;
+        std::cerr << std::format("Invalid MPEG or layer version detected at offset: 0x{:X}!\n", std::streamoff(preHeaderPos));
         reader.Seek(preHeaderPos);
         return false;
     }
 
 #ifdef _DEBUG
-    std::cout << std::format("Processing frame at: 0x{:X}", std::streamoff(preHeaderPos)) << std::endl;
+    std::cout << std::format("Processing frame at: 0x{:X}\n", std::streamoff(preHeaderPos));
 #endif
 
     bool protection = (header & 0x10000) >> 16;
@@ -265,7 +265,7 @@ bool HRSoundFile::ReadMPEGFrame()
     int bitrate = GetBitrate(bitrateIndex);
     if (bitrate == 0)
     {
-        std::cout << std::format("Invalid bitrate detected at offset: 0x{:X}!", std::streamoff(preHeaderPos)) << std::endl;
+        std::cerr << std::format("Invalid bitrate detected at offset: 0x{:X}!\n", std::streamoff(preHeaderPos));
         return false;
     }
 
