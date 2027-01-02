@@ -153,8 +153,8 @@ std::vector<uint8_t> HRSoundFile::ExtractTrack()
 
 bool HRSoundFile::ReadHeader()
 {
-    char magic[sizeof(MAGIC) + 1] = {};
-    reader.ReadBytes(magic, sizeof(MAGIC));
+    char magic[sizeof(MAGIC)] = {};
+    reader.ReadBytes(magic, sizeof(MAGIC) - 1);
 
     if (strcmp(magic, MAGIC) != 0)
     {
@@ -176,8 +176,8 @@ bool HRSoundFile::ReadFooter()
     reader.Seek(-FOOTER_SIZE, std::ios::end);
     auto nowPos = reader.Tell();
 
-    char partOffs[sizeof(PARTOFFS) + 1] = {};
-    reader.ReadBytes(partOffs, sizeof(sizeof(PARTOFFS)));
+    char partOffs[sizeof(PARTOFFS)] = {};
+    reader.ReadBytes(partOffs, sizeof(PARTOFFS) - 1);
     if (strcmp(partOffs, PARTOFFS) != 0)
     {
         std::cout << std::format("Footer PARTOFFS magic does not match expected magic: {}!", PARTOFFS) << std::endl;
@@ -191,8 +191,8 @@ bool HRSoundFile::ReadFooter()
     int unkInt5 = reader.ReadBE<int>(); // 1
     int unkInt6 = reader.ReadBE<int>(); // 0 or 1
 
-    char streamAb[sizeof(STREAMAB) + 1] = {};
-    reader.ReadBytes(streamAb, sizeof(sizeof(STREAMAB)));
+    char streamAb[sizeof(STREAMAB)] = {};
+    reader.ReadBytes(streamAb, sizeof(STREAMAB) - 1);
     if (strcmp(streamAb, STREAMAB) != 0)
     {
         std::cout << std::format("Footer STREAMAB magic does not match expected magic: {}!", STREAMAB) << std::endl;
@@ -205,8 +205,8 @@ bool HRSoundFile::ReadFooter()
     float unkFloat = reader.ReadBE<float>(); // float 1
     reader.ReadBE<int>(); // 0
 
-    char header__[sizeof(HEADER__) + 1] = {};
-    reader.ReadBytes(header__, sizeof(sizeof(HEADER__)));
+    char header__[sizeof(HEADER__)] = {};
+    reader.ReadBytes(header__, sizeof(HEADER__) - 1);
     if (strcmp(header__, HEADER__) != 0)
     {
         std::cout << std::format("Footer HEADER__ magic does not match expected magic: {}!", HEADER__) << std::endl;

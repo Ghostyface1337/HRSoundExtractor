@@ -55,11 +55,11 @@ private:
 
 	// header
 	static constexpr int HEADER_SIZE = 0x10;
-	static inline const char* MAGIC = "PARTITIO";
+	static constexpr const char MAGIC[] = "PARTITIO";
 
 	// footer
 	static constexpr int FOOTER_SIZE = 0x65;
-	static inline const char* PARTOFFS = "PARTOFFS";
-	static inline const char* STREAMAB = "STREAMAB";
-	static inline const char* HEADER__ = "HEADER__";
+	static constexpr const char PARTOFFS[] = "PARTOFFS";
+	static constexpr const char STREAMAB[] = "STREAMAB";
+	static constexpr const char HEADER__[] = "HEADER__";
 };
